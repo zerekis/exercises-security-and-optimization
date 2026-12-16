@@ -19,8 +19,8 @@ trap cleanup 0
 
 git clone "https://github.com/${GITHUB_REPO}.git" "$TEMP_DIR/repo"
 
-printf '%s' "$DOCKER_PWD" | docker login --username "$DOCKER_USER" --password-stdin
-
 docker build -t "$DOCKER_IMAGE" "$TEMP_DIR/repo"
+
+printf '%s' "$DOCKER_PWD" | docker login --username "$DOCKER_USER" --password-stdin
 
 docker push "$DOCKER_IMAGE"
