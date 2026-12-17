@@ -1,0 +1,21 @@
+FROM golang:1.24
+
+WORKDIR /myproject
+
+COPY code/example-backend .
+
+ENV REQUEST_ORIGIN=http://localhost:5001
+
+RUN go build
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends passwd \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --user-group appuser \
+    && chown -R appuser:appuser /myproject
+
+USER appuser
+
+EXPOSE 8080
+
+CMD ["./server"]
