@@ -1,4 +1,4 @@
-FROM golang:1.24-alpine
+FROM golang:1.24
 
 WORKDIR /myproject
 
@@ -6,12 +6,14 @@ COPY code/example-backend .
 
 ENV REQUEST_ORIGIN=http://localhost:5001
 
-RUN CGO_ENABLED=0 go build \
-    && go clean -cache -modcache \
-    && rm -rf /myproject/cache \
-    && addgroup -S appuser \
-    && adduser -S -D -H -G appuser appuser \
-    && chown -R appuser:appuser /myproject
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends passwd \
+    && go build \
+    && useradd --create-home --user-group appuser \
+    && rm -rf cache common controller go.mod go.sum pgconnection router \
+    && chown -R appuser:appuser /myproject \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 USER appuser
 
